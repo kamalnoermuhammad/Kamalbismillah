@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rating Drama Sekolah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .font-royal {
+      font-family: 'Playfair Display', serif;
+    }
+    
+    .font-body {
+      font-family: 'Crimson Text', serif;
+    }
+    
+    .batik-pattern {
+      background-image: 
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4a574' fill-opacity='0.15'%3E%3Cpath d='M30 30c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10-10-4.477-10-10zm-20 0c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10-10-4.477-10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, #1a0f0a 0%, #2d1810 25%, #3d2317 50%, #2d1810 75%, #1a0f0a 100%);
+    }
+    
+    .golden-border {
+      border: 3px solid transparent;
+      background: linear-gradient(#2a1a12, #2a1a12) padding-box,
+                  linear-gradient(135deg, #d4a574, #f4d03f, #d4a574, #c9a227, #d4a574) border-box;
+    }
+    
+    .star-rating {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+    
+    .star-rating input {
+      display: none;
+    }
+    
+    .star-rating label {
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: #5a4332;
+      transition: all 0.2s ease;
+    }
+    
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label {
+      color: #f4d03f;
+      text-shadow: 0 0 10px rgba(244, 208, 63, 0.5);
+    }
+    
+    .ornament-left, .ornament-right {
+      width: 80px;
+      height: 80px;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    
+    .btn-royal {
+      background: linear-gradient(90deg, #8b5a2b, #d4a574, #f4d03f, #d4a574, #8b5a2b);
+      background-size: 200% auto;
+      animation: shimmer 3s linear infinite;
+    }
+    
+    .btn-royal:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 20px rgba(212, 165, 116, 0.5);
+    }
+    
+    .input-royal {
+      background: rgba(26, 15, 10, 0.8);
+      border: 2px solid #5a4332;
+      transition: all 0.3s ease;
+    }
+    
+    .input-royal:focus {
+      border-color: #d4a574;
+      box-shadow: 0 0 15px rgba(212, 165, 116, 0.3);
+      outline: none;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 16px 32px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: all 0.5s ease;
+      z-index: 1000;
+    }
+    
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    
+    .toast.success {
+      background: linear-gradient(135deg, #2d5016, #4a7c23);
+      border: 2px solid #7cb342;
+      color: #e8f5e9;
+    }
+    
+    .toast.error {
+      background: linear-gradient(135deg, #5c1a1a, #8b2525);
+      border: 2px solid #c62828;
+      color: #ffebee;
+    }
+    
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .wayang-decoration {
+      opacity: 0.1;
+      position: absolute;
+      pointer-events: none;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full batik-pattern font-body text-amber-100 overflow-auto">
+  <div class="min-h-full w-full relative py-8 px-4"><!-- Wayang Decoration Left -->
+   <svg class="wayang-decoration left-4 top-1/4 w-32 h-64 hidden lg:block" viewbox="0 0 100 200" fill="#d4a574"><ellipse cx="50" cy="25" rx="20" ry="25" /> <rect x="45" y="50" width="10" height="60" /> <polygon points="30,110 70,110 80,200 20,200" /> <circle cx="35" cy="130" r="8" /> <circle cx="65" cy="130" r="8" /> <path d="M25 90 L15 140 M75 90 L85 140" stroke="#d4a574" stroke-width="4" fill="none" />
+   </svg><!-- Wayang Decoration Right -->
+   <svg class="wayang-decoration right-4 top-1/4 w-32 h-64 hidden lg:block" viewbox="0 0 100 200" fill="#d4a574"><ellipse cx="50" cy="25" rx="20" ry="25" /> <rect x="45" y="50" width="10" height="60" /> <polygon points="30,110 70,110 80,200 20,200" /> <circle cx="35" cy="130" r="8" /> <circle cx="65" cy="130" r="8" /> <path d="M25 90 L15 140 M75 90 L85 140" stroke="#d4a574" stroke-width="4" fill="none" />
+   </svg>
+   <div class="max-w-2xl mx-auto"><!-- Header dengan ornamen -->
+    <div class="text-center mb-8">
+     <div class="flex items-center justify-center gap-4 mb-4"><!-- Ornamen Kiri -->
+      <svg class="ornament-left" viewbox="0 0 80 80" fill="none"><path d="M70 40 Q60 20 40 10 Q20 20 10 40 Q20 60 40 70 Q60 60 70 40" stroke="url(#gold1)" stroke-width="2" fill="none" /> <path d="M60 40 Q52 25 40 18 Q28 25 20 40 Q28 55 40 62 Q52 55 60 40" stroke="url(#gold1)" stroke-width="1.5" fill="none" /> <circle cx="40" cy="40" r="8" fill="url(#gold1)" /> <defs>
+        <lineargradient id="gold1" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" style="stop-color:#d4a574" />
+         <stop offset="50%" style="stop-color:#f4d03f" />
+         <stop offset="100%" style="stop-color:#d4a574" />
+        </lineargradient>
+       </defs>
+      </svg>
+      <div>
+       <h1 id="formTitle" class="font-royal text-3xl md:text-4xl font-bold bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-200 bg-clip-text text-transparent">Penilaian Drama Sekolah</h1>
+       <p class="text-amber-300/80 mt-2 text-lg italic">✦ Sanggar Seni Nusantara ✦</p>
+      </div><!-- Ornamen Kanan -->
+      <svg class="ornament-right" viewbox="0 0 80 80" fill="none"><path d="M10 40 Q20 20 40 10 Q60 20 70 40 Q60 60 40 70 Q20 60 10 40" stroke="url(#gold2)" stroke-width="2" fill="none" /> <path d="M20 40 Q28 25 40 18 Q52 25 60 40 Q52 55 40 62 Q28 55 20 40" stroke="url(#gold2)" stroke-width="1.5" fill="none" /> <circle cx="40" cy="40" r="8" fill="url(#gold2)" /> <defs>
+        <lineargradient id="gold2" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" style="stop-color:#d4a574" />
+         <stop offset="50%" style="stop-color:#f4d03f" />
+         <stop offset="100%" style="stop-color:#d4a574" />
+        </lineargradient>
+       </defs>
+      </svg>
+     </div><!-- Garis dekoratif -->
+     <div class="flex items-center justify-center gap-2">
+      <div class="h-px w-16 bg-gradient-to-r from-transparent via-amber-500 to-amber-700"></div>
+      <svg class="w-6 h-6" viewbox="0 0 24 24" fill="#d4a574"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" />
+      </svg>
+      <div class="h-px w-16 bg-gradient-to-l from-transparent via-amber-500 to-amber-700"></div>
+     </div>
+    </div><!-- Form Card -->
+    <div class="golden-border rounded-2xl p-6 md:p-8 backdrop-blur-sm bg-gradient-to-b from-stone-900/90 to-stone-950/95 shadow-2xl">
+     <form id="ratingForm" class="space-y-6"><!-- Judul Drama -->
+      <div><label for="judulDrama" class="block font-royal text-lg text-amber-200 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5" viewbox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9L5 11.18V17.18L12 21L19 17.18V11.18L21 10.09V17H23V9L12 3ZM18.82 9L12 12.72L5.18 9L12 5.28L18.82 9ZM17 15.99L12 18.72L7 15.99V12.27L12 15L17 12.27V15.99Z" />
+         </svg> Judul Drama </span> </label> <input type="text" id="judulDrama" name="judulDrama" required placeholder="Masukkan judul drama..." class="w-full px-4 py-3 rounded-lg input-royal text-amber-100 placeholder-amber-700/60 text-lg">
+      </div><!-- Rating Alur Cerita -->
+      <div><label class="block font-royal text-lg text-amber-200 mb-3"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5" viewbox="0 0 24 24" fill="currentColor"><path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM9 17H7V10H9V17ZM13 17H11V7H13V17ZM17 17H15V13H17V17Z" />
+         </svg> Rating Alur Cerita </span> </label>
+       <div class="bg-stone-900/50 rounded-lg p-4 border border-amber-900/30">
+        <div class="star-rating" id="alurRating"><input type="radio" id="alur10" name="alur" value="10" required><label for="alur10" title="10">★</label> <input type="radio" id="alur9" name="alur" value="9"><label for="alur9" title="9">★</label> <input type="radio" id="alur8" name="alur" value="8"><label for="alur8" title="8">★</label> <input type="radio" id="alur7" name="alur" value="7"><label for="alur7" title="7">★</label> <input type="radio" id="alur6" name="alur" value="6"><label for="alur6" title="6">★</label> <input type="radio" id="alur5" name="alur" value="5"><label for="alur5" title="5">★</label> <input type="radio" id="alur4" name="alur" value="4"><label for="alur4" title="4">★</label> <input type="radio" id="alur3" name="alur" value="3"><label for="alur3" title="3">★</label> <input type="radio" id="alur2" name="alur" value="2"><label for="alur2" title="2">★</label> <input type="radio" id="alur1" name="alur" value="1"><label for="alur1" title="1">★</label>
+        </div>
+        <p class="text-amber-600 text-sm mt-2 text-center" id="alurText">Pilih rating 1-10</p>
+       </div>
+      </div><!-- Rating Akting -->
+      <div><label class="block font-royal text-lg text-amber-200 mb-3"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5" viewbox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM8.5 8C9.33 8 10 8.67 10 9.5C10 10.33 9.33 11 8.5 11C7.67 11 7 10.33 7 9.5C7 8.67 7.67 8 8.5 8ZM15.5 8C16.33 8 17 8.67 17 9.5C17 10.33 16.33 11 15.5 11C14.67 11 14 10.33 14 9.5C14 8.67 14.67 8 15.5 8ZM12 18C9.24 18 6.83 16.34 5.71 14H18.29C17.17 16.34 14.76 18 12 18Z" />
+         </svg> Rating Akting </span> </label>
+       <div class="bg-stone-900/50 rounded-lg p-4 border border-amber-900/30">
+        <div class="star-rating" id="aktingRating"><input type="radio" id="akting10" name="akting" value="10" required><label for="akting10" title="10">★</label> <input type="radio" id="akting9" name="akting" value="9"><label for="akting9" title="9">★</label> <input type="radio" id="akting8" name="akting" value="8"><label for="akting8" title="8">★</label> <input type="radio" id="akting7" name="akting" value="7"><label for="akting7" title="7">★</label> <input type="radio" id="akting6" name="akting" value="6"><label for="akting6" title="6">★</label> <input type="radio" id="akting5" name="akting" value="5"><label for="akting5" title="5">★</label> <input type="radio" id="akting4" name="akting" value="4"><label for="akting4" title="4">★</label> <input type="radio" id="akting3" name="akting" value="3"><label for="akting3" title="3">★</label> <input type="radio" id="akting2" name="akting" value="2"><label for="akting2" title="2">★</label> <input type="radio" id="akting1" name="akting" value="1"><label for="akting1" title="1">★</label>
+        </div>
+        <p class="text-amber-600 text-sm mt-2 text-center" id="aktingText">Pilih rating 1-10</p>
+       </div>
+      </div><!-- Rating Pesan Moral -->
+      <div><label class="block font-royal text-lg text-amber-200 mb-3"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5" viewbox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2ZM18 11.09C18 15.09 15.45 18.79 12 19.92C8.55 18.79 6 15.1 6 11.09V6.39L12 4.14L18 6.39V11.09ZM8 11L10 13L16 7L14.59 5.58L10 10.17L9.41 9.59L8 11Z" />
+         </svg> Rating Pesan Moral </span> </label>
+       <div class="bg-stone-900/50 rounded-lg p-4 border border-amber-900/30">
+        <div class="star-rating" id="pesanRating"><input type="radio" id="pesan10" name="pesan" value="10" required><label for="pesan10" title="10">★</label> <input type="radio" id="pesan9" name="pesan" value="9"><label for="pesan9" title="9">★</label> <input type="radio" id="pesan8" name="pesan" value="8"><label for="pesan8" title="8">★</label> <input type="radio" id="pesan7" name="pesan" value="7"><label for="pesan7" title="7">★</label> <input type="radio" id="pesan6" name="pesan" value="6"><label for="pesan6" title="6">★</label> <input type="radio" id="pesan5" name="pesan" value="5"><label for="pesan5" title="5">★</label> <input type="radio" id="pesan4" name="pesan" value="4"><label for="pesan4" title="4">★</label> <input type="radio" id="pesan3" name="pesan" value="3"><label for="pesan3" title="3">★</label> <input type="radio" id="pesan2" name="pesan" value="2"><label for="pesan2" title="2">★</label> <input type="radio" id="pesan1" name="pesan" value="1"><label for="pesan1" title="1">★</label>
+        </div>
+        <p class="text-amber-600 text-sm mt-2 text-center" id="pesanText">Pilih rating 1-10</p>
+       </div>
+      </div><!-- Komentar -->
+      <div><label for="komentar" class="block font-royal text-lg text-amber-200 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5" viewbox="0 0 24 24" fill="currentColor"><path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM20 16H5.17L4 17.17V4H20V16Z" />
+         </svg> Komentar </span> </label> <textarea id="komentar" name="komentar" rows="4" placeholder="Tuliskan komentar dan kesan Anda tentang drama ini..." class="w-full px-4 py-3 rounded-lg input-royal text-amber-100 placeholder-amber-700/60 text-lg resize-none"></textarea>
+      </div><!-- Submit Button -->
+      <div class="pt-4"><button type="submit" id="submitBtn" class="w-full btn-royal text-stone-900 font-royal font-bold text-xl py-4 px-8 rounded-xl transition-all duration-300 flex items-center justify-center gap-3">
+        <svg class="w-6 h-6" viewbox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" />
+        </svg><span id="submitBtnText">Kirim Penilaian</span> </button>
+      </div>
+     </form>
+    </div><!-- Footer -->
+    <div class="text-center mt-8 text-amber-600/60 text-sm">
+     <p class="flex items-center justify-center gap-2">
+      <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" />
+      </svg> Terima kasih atas partisipasi Anda 
+      <svg class="w-4 h-4" viewbox="0 0 24 24" fill="currentColor"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" />
+      </svg></p>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="toast font-royal"><span id="toastMessage"></span>
+  </div>
+  <script>
+    const defaultConfig = {
+      form_title: 'Penilaian Drama Sekolah',
+      submit_button_text: 'Kirim Penilaian',
+      primary_color: '#d4a574',
+      secondary_color: '#1a0f0a',
+      text_color: '#fef3c7',
+      accent_color: '#f4d03f',
+      button_color: '#8b5a2b'
+    };
+
+    function getRatingDescription(value) {
+      const descriptions = {
+        1: '1 - Sangat Buruk',
+        2: '2 - Buruk',
+        3: '3 - Kurang',
+        4: '4 - Cukup Kurang',
+        5: '5 - Cukup',
+        6: '6 - Cukup Baik',
+        7: '7 - Baik',
+        8: '8 - Sangat Baik',
+        9: '9 - Luar Biasa',
+        10: '10 - Sempurna'
+      };
+      return descriptions[value] || 'Pilih rating 1-10';
+    }
+
+    function setupRatingListeners() {
+      const ratingGroups = ['alur', 'akting', 'pesan'];
+      
+      ratingGroups.forEach(group => {
+        const inputs = document.querySelectorAll(`input[name="${group}"]`);
+        const textElement = document.getElementById(`${group}Text`);
+        
+        inputs.forEach(input => {
+          input.addEventListener('change', function() {
+            textElement.textContent = getRatingDescription(parseInt(this.value));
+            textElement.classList.remove('text-amber-600');
+            textElement.classList.add('text-amber-400');
+          });
+        });
+      });
+    }
+
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      
+      toast.className = 'toast ' + type;
+      toastMessage.textContent = message;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4000);
+    }
+
+    function setLoading(isLoading) {
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      
+      if (isLoading) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+          <span class="loading-spinner"></span>
+          <span>Mengirim...</span>
+        `;
+      } else {
+        submitBtn.disabled = false;
+        const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+        submitBtn.innerHTML = `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z"/>
+          </svg>
+          <span id="submitBtnText">${config.submit_button_text || defaultConfig.submit_button_text}</span>
+        `;
+      }
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      
+      const judulDrama = document.getElementById('judulDrama').value.trim();
+      const alurInput = document.querySelector('input[name="alur"]:checked');
+      const aktingInput = document.querySelector('input[name="akting"]:checked');
+      const pesanInput = document.querySelector('input[name="pesan"]:checked');
+      const komentar = document.getElementById('komentar').value.trim();
+      
+      if (!judulDrama) {
+        showToast('Mohon masukkan judul drama!', 'error');
+        return;
+      }
+      
+      if (!alurInput || !aktingInput || !pesanInput) {
+        showToast('Mohon berikan rating untuk semua kategori!', 'error');
+        return;
+      }
+      
+      const alur = parseInt(alurInput.value);
+      const akting = parseInt(aktingInput.value);
+      const pesan = parseInt(pesanInput.value);
+      
+      setLoading(true);
+      
+      try {
+        const response = await fetch("https://script.google.com/macros/s/AKfycbwxlPqcie24I1ieeOJjEtor9vAwP75FVB2mYmRGYhsbIJIP6bx20PTKVT9XypGzKKCL/exec", {
+          method: "POST",
+          body: JSON.stringify({
+            judul: judulDrama,
+            alur: alur,
+            akting: akting,
+            pesan: pesan,
+            komentar: komentar
+          })
+        });
+        
+        showToast('✨ Penilaian berhasil dikirim! Terima kasih atas partisipasi Anda.', 'success');
+        
+        document.getElementById('ratingForm').reset();
+        document.getElementById('alurText').textContent = 'Pilih rating 1-10';
+        document.getElementById('aktingText').textContent = 'Pilih rating 1-10';
+        document.getElementById('pesanText').textContent = 'Pilih rating 1-10';
+        
+        ['alurText', 'aktingText', 'pesanText'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('text-amber-400');
+          el.classList.add('text-amber-600');
+        });
+        
+      } catch (error) {
+        console.error('Error:', error);
+        showToast('Terjadi kesalahan saat mengirim. Silakan coba lagi.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function onConfigChange(config) {
+      const formTitle = document.getElementById('formTitle');
+      if (formTitle) {
+        formTitle.textContent = config.form_title || defaultConfig.form_title;
+      }
+      
+      const submitBtnText = document.getElementById('submitBtnText');
+      if (submitBtnText) {
+        submitBtnText.textContent = config.submit_button_text || defaultConfig.submit_button_text;
+      }
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              config.secondary_color = value;
+              window.elementSdk.setConfig({ secondary_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              config.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          },
+          {
+            get: () => config.button_color || defaultConfig.button_color,
+            set: (value) => {
+              config.button_color = value;
+              window.elementSdk.setConfig({ button_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['form_title', config.form_title || defaultConfig.form_title],
+        ['submit_button_text', config.submit_button_text || defaultConfig.submit_button_text]
+      ]);
+    }
+
+    document.getElementById('ratingForm').addEventListener('submit', handleSubmit);
+    setupRatingListeners();
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c4e34aeb099b5ba',t:'MTc2OTU3OTM1OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
